@@ -83,9 +83,14 @@ button.tile{border:0;font:inherit;color:var(--t);cursor:pointer}
 #shp::before{content:'';display:block;width:42px;height:4px;border-radius:4px;background:var(--l);margin:-8px auto 12px}
 .pd{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}.pd span{width:14px;height:14px;border-radius:50%;background:var(--l);display:block}.pd span.f{background:var(--a)}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:14px auto}.kp button{height:56px;border-radius:16px;border:0;background:var(--bg);color:var(--t);font:inherit;font-size:22px;font-weight:600;cursor:pointer}.kp button:active{background:var(--l)}
-.swd{display:none;position:fixed;z-index:8;right:max(16px,calc(50% - 224px));bottom:96px;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;place-items:center;background:linear-gradient(180deg,#5b86ee,#3b64d8);box-shadow:0 6px 18px rgba(59,100,216,.5),0 0 0 8px rgba(59,100,216,.14)}
-.swd svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.swd:active{transform:scale(.94)}
-body.in.stf .swd{display:grid}
+.swd{width:46px;height:46px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#5b86ee,#3b64d8);box-shadow:0 4px 12px rgba(59,100,216,.45)}
+.swd svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.swd:active{transform:scale(.94)}
+.pst{padding:14px}.pst .ph{display:flex;align-items:center;gap:10px}.pst .pa{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.pst .pt{white-space:pre-wrap;word-break:break-word;margin:10px 0}.pst img.pi{width:100%;border-radius:16px;display:block;margin:8px 0;max-height:420px;object-fit:cover}
+.pst iframe,.pst video{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:8px 0;background:#000}
+.pst .pb{display:flex;gap:6px;border-top:1px solid var(--l);padding-top:8px;margin-top:6px}.pst .pb button{flex:1;background:none;border:0;color:var(--m);font:inherit;font-size:14px;cursor:pointer;padding:6px}.pst .pb button.on{color:#d64545;font-weight:700}
+textarea{width:100%;padding:12px;border:1px solid var(--l);border-radius:14px;font:inherit;background:var(--c);color:var(--t);resize:vertical;min-height:70px}
+.cm{padding:8px 0;border-top:1px solid var(--l)}
 </style></head>
 <body>
 <div id="app">
@@ -93,7 +98,6 @@ body.in.stf .swd{display:grid}
 <main id="v"><div class="card"><div class="mu">Memuat...</div></div></main>
 </div>
 <nav></nav>
-<button id="swd" class="swd" aria-label="Ganti dashboard" onclick="switchDash()"><svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
 <div id="sh" onclick="if(event.target===this)closeSh()"><div id="shp"></div></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js';document.head.appendChild(s)"></script>
@@ -106,7 +110,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAA
 const FBC={apiKey:"AIzaSyA6rZlfh9SG5S9k0tNNBAiWPKY5CoyBGz8",authDomain:"absen-santri-byfm.firebaseapp.com",projectId:"absen-santri-byfm",storageBucket:"absen-santri-byfm.firebasestorage.app",messagingSenderId:"1072508697654",appId:"1:1072508697654:web:b77a4f5ffea562b4122c97"};
 const PUTRA='Hosen,Rifky,Habib,Irwan,Lukman,Gilang,Fadil,Bawon,Fahri,Kholil,Raihan,Kevin,Ilham,Suyut,Rozek,Rafka,Rifky MTS,Abdil,Ridwan,Abeng,Fauzan,Baim,Dedi,Dani'.split(','),PUTRI='Nindi,Intan,May,Rohma,Dewi,Nadin,Hana,Lida,Diah,Dinda'.split(',');
 const PDEF={H:1,A:-2,kH:2,kA:-2};
-let S={santri:[],times:['04:10','11:45','15:10','18:00','19:15'],strict:true,pondok:'Pondok',waliOn:false,poin:{...PDEF},att:{},users:[],keg:[],izin:[]};
+let S={santri:[],times:['04:10','11:45','15:10','18:00','19:15'],strict:true,pondok:'Pondok',waliOn:false,poin:{...PDEF},att:{},users:[],keg:[],izin:[],posts:[]};
 let G={on:false,url:'https://api.fonnte.com/send',token:'',target:''};try{G={...G,...JSON.parse(localStorage.getItem('absensi-gw'))}}catch(e){}
 const saveG=()=>{try{localStorage.setItem('absensi-gw',JSON.stringify(G))}catch(e){}};
 let FB=null,ME=null,shown=false,dataOn=false,unsubUser=null,unsubData=[],unsubAtt={},attDay='',pendName='',authMode='login',shMode='';
@@ -137,7 +141,7 @@ let MODE='pengurus',pendTipe='',showAng=false;try{MODE=localStorage.getItem('nh-
 const curMode=()=>isStaff()?MODE:'umum';
 const TABS={pengurus:['home','santri','scan','rekap','atur','izin','poin'],umum:['uhome','ibadah','feed','pustaka','atur']};
 const IC={home:'<path d="M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3z"/>',santri:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',scan:'<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M7 12h10"/>',rekap:'<path d="M5 20v-9M12 20V4M19 20v-6"/>',atur:'<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',ibadah:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',feed:'<path d="M4 6h16M4 12h16M4 18h10"/>',pustaka:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/>'};
-function renderNav(){document.body.classList.toggle('stf',isStaff());const P=curMode()==='pengurus',L=P?[['home','Beranda'],['santri','Santri'],['scan','Scan'],['rekap','Rekap'],['atur','Atur']]:[['uhome','Beranda'],['ibadah','Ibadah'],['feed','Feed'],['pustaka','Pustaka'],['atur','Atur']];
+function renderNav(){const P=curMode()==='pengurus',L=P?[['home','Beranda'],['santri','Santri'],['scan','Scan'],['rekap','Rekap'],['atur','Atur']]:[['uhome','Beranda'],['ibadah','Ibadah'],['feed','Feed'],['pustaka','Pustaka'],['atur','Atur']];
 $('nav').innerHTML=L.map(([t,l])=>{const k=t==='uhome'?'home':t,f=t==='scan';return `<button ${f?'class="fab" ':''}data-t="${t}" onclick="go('${t}')">${f?'<span>':''}<svg viewBox="0 0 24 24">${IC[k]}</svg>${f?'</span>':''}${l}</button>`}).join('')}
 function switchDash(){MODE=MODE==='pengurus'?'umum':'pengurus';toast('Dashboard '+(MODE==='umum'?'Umum':'Pengurus'));try{localStorage.setItem('nh-mode',MODE)}catch(e){}renderNav();go(MODE==='umum'?'uhome':'home')}
 let unlocked=false,lockShown=false,authedNow=false,pinBuf='',pinMode='enter',pinFirst='',pinBusy=false,hiddenAt=0;const LOCK_MS=180000,PIN_TRY=5;
@@ -183,6 +187,7 @@ function startData(){
  const cut=fmt(new Date(Date.now()-40*864e5)),staff=isStaff();
  unsubData.push(onSnapshot(dref('settings','main'),d=>{if(d.exists()){const x=d.data();if(x.times&&x.times.length===5)S.times=x.times;S.strict=x.strict!==false;S.pondok=x.pondok||'Pondok';S.waliOn=x.waliOn===true;S.poin={...PDEF,...(x.poin||{})}}refresh()},eh));
  unsubData.push(onSnapshot(collection(db,'kegiatan'),q=>{S.keg=q.docs.map(d=>d.data());subAtt();refresh()},eh));
+ unsubData.push(onSnapshot(query(collection(db,'posts'),FB.Fs.orderBy('at','desc'),FB.Fs.limit(40)),q=>{S.posts=q.docs.map(d=>({id:d.id,...d.data()}));if(tab==='feed'&&$('#fl')&&!(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)))drawFeed();else if(tab==='feed'&&$('#fl')&&$('#sh').style.display!=='flex')drawFeed()},eh));
  if(!staff)return;
  unsubData.push(onSnapshot(collection(db,'santri'),q=>{S.santri=q.docs.map(d=>d.data());refresh()},eh));
  unsubData.push(onSnapshot(query(collection(db,'izin'),where('kembali','>=',cut)),q=>{S.izin=q.docs.map(d=>({id:d.id,...d.data()}));refresh()},eh));
@@ -197,11 +202,11 @@ function subAtt(){
  Object.keys(unsubAtt).forEach(k=>{if(!want.includes(k)){unsubAtt[k]();delete unsubAtt[k];delete S.att[k]}});
  want.forEach(k=>{if(!unsubAtt[k])unsubAtt[k]=FB.Fs.onSnapshot(dref('att',day+'_'+k),d=>{S.att[k]=d.exists()?d.data():{};refresh()},()=>{})});
 }
-function stopData(){unsubData.forEach(f=>f());Object.values(unsubAtt).forEach(f=>f());unsubData=[];unsubAtt={};S.santri=[];S.att={};S.users=[];S.keg=[];S.izin=[];attDay='';dataOn=false}
+function stopData(){unsubData.forEach(f=>f());Object.values(unsubAtt).forEach(f=>f());unsubData=[];unsubAtt={};S.santri=[];S.att={};S.users=[];S.keg=[];S.izin=[];S.posts=[];attDay='';dataOn=false}
 function refresh(){
  if(!ME||ME.status!=='approved')return;
  if($('#sh').style.display==='flex'){if(shMode==='absen')drawAbsen();return}
- if(tab==='home')home();else if(tab==='uhome')uhome();else if(tab==='rekap')rekap();else if(tab==='izin')izin();else if(tab==='santri'){if($('#list'))list()}
+ if(tab==='feed')return;if(tab==='home')home();else if(tab==='uhome')uhome();else if(tab==='rekap')rekap();else if(tab==='izin')izin();else if(tab==='santri'){if($('#list'))list()}
  else if(tab==='atur'){const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))atur()}
 }
 
@@ -416,7 +421,7 @@ function delK(id){ask('Hapus kegiatan ini? Data absen yang sudah ada tetap tersi
 function setPoin(k,v){S.poin[k]=Math.max(-100,Math.min(100,parseInt(v,10)||0));saveSet()}
 function atur(){const pm=curMode()==='pengurus',adm=isAdmin()&&pm,us=[...S.users].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.nama).localeCompare(b.nama,'id')),staffU=us.filter(u=>u.role!=='anggota'),memU=us.filter(u=>u.role==='anggota');
 const tp=ME.role==='anggota'?(TIPE[ME.tipe]||'Anggota'):ME.role==='admin'?'Admin':'Pengurus';
-$('#v').innerHTML=`<div class="card"><div class="rt" style="justify-content:space-between;align-items:flex-start"><div><h3>Akun saya</h3><b>${esc(ME.nama)}</b><div class="mu">${esc(ME.email)} · ${tp}</div>${isStaff()?`<div class="mu">Dashboard: ${pm?'Pengurus':'Umum'} (ganti dengan tombol biru di kanan bawah)</div>`:''}</div></div><button class="btn o" style="margin-top:10px" onclick="ask('Keluar dari akun ini?',()=>logout())">Keluar</button></div>`+(isStaff()?`<div class="card"><h3>Keamanan</h3><div class="mu">Aplikasi terkunci PIN setiap dibuka dan setelah ditinggal 3 menit. Salah PIN 5 kali otomatis keluar dari akun.</div><div class="rt" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="gantiPin()">Ganti PIN</button><button class="btn o" onclick="unlocked=false;lockView()">Kunci sekarang</button></div></div>`:'')
+$('#v').innerHTML=`<div class="card"><div class="rt" style="justify-content:space-between;align-items:flex-start"><div><h3>Akun saya</h3><b>${esc(ME.nama)}</b><div class="mu">${esc(ME.email)} · ${tp}</div>${isStaff()?`<div class="mu">Dashboard: ${pm?'Pengurus':'Umum'} </div>`:''}</div>${isStaff()?`<button class="swd" aria-label="Ganti dashboard" title="Ganti dashboard" onclick="switchDash()"><svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>`:''}</div><button class="btn o" style="margin-top:10px" onclick="ask('Keluar dari akun ini?',()=>logout())">Keluar</button></div>`+(isStaff()?`<div class="card"><h3>Keamanan</h3><div class="mu">Aplikasi terkunci PIN setiap dibuka dan setelah ditinggal 3 menit. Salah PIN 5 kali otomatis keluar dari akun.</div><div class="rt" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="gantiPin()">Ganti PIN</button><button class="btn o" onclick="unlocked=false;lockView()">Kunci sekarang</button></div></div>`:'')
 +(adm?`<div class="card"><h3>Akun pengguna</h3><div class="mu">Setujui pendaftar pengurus baru atau atur peran</div>${staffU.map(userRow).join('')||'<p class="mu">Belum ada akun.</p>'}${memU.length?`<button class="btn o sm" style="margin-top:10px" onclick="showAng=!showAng;atur()">${showAng?'Sembunyikan':'Tampilkan'} anggota (${memU.length})</button>${showAng?memU.map(userRow).join(''):''}`:''}</div>
 <div class="card"><h3>Jadwal sholat</h3><div class="mu">Waktu mulai absensi tiap sholat</div>${PN.map((n,i)=>`<div class="row"><b>${n}</b><input type="time" value="${S.times[i]}" style="width:130px" onchange="S.times[${i}]=this.value;saveSet()"></div>`).join('')}<button class="btn" style="margin-top:12px;width:100%" onclick="addK()">+ Tambah kegiatan</button></div>`
 +(S.keg.length?`<div class="card"><h3>Kegiatan</h3><div class="mu">Kegiatan di luar sholat. Muncul di Beranda pada hari yang cocok dan bisa diabsen seperti sholat.</div>${[...S.keg].sort((x,y)=>String(x.jam).localeCompare(y.jam)).map(a=>`<div class="srow"><div onclick="addK('${a.id}')" style="cursor:pointer"><b>${esc(a.nama)}</b><div class="mu">${esc(a.jam)} · ${esc(kDesc(a))}</div></div><button class="btn o sm" onclick="delK('${a.id}')">✕</button></div>`).join('')}</div>`:'')
@@ -476,7 +481,35 @@ function saveCfg(){FB.Fs.setDoc(dref('ibadahCfg',ME.uid),{uid:ME.uid,targets:IB.
 function addTarget(){sheet(`<h3>Target ibadah pribadi</h3><div style="display:grid;gap:10px;margin-top:10px"><input id="tn" placeholder="Contoh: Hafalan surat Al-Mulk" maxlength="60"><button class="btn" onclick="saveTarget()">Simpan</button></div>`)}
 function saveTarget(){const n=$('#tn').value.trim();if(!n)return toast('Isi nama target');(IB.cfg.targets??=[]).push({id:'t'+Date.now().toString(36),nama:n});saveCfg();closeSh()}
 function delTarget(id){ask('Hapus target ini?',()=>{IB.cfg.targets=(IB.cfg.targets||[]).filter(x=>x.id!==id);saveCfg()})}
-function feed(){$('#v').innerHTML=`<div class="card"><h3>Feed</h3><div class="mu">Kabar dan informasi pondok akan tampil di sini. Fitur ini menyusul.</div></div>`}
+let FD={teks:'',img:'',link:''};
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'baru saja';if(s<3600)return Math.floor(s/60)+' menit lalu';if(s<86400)return Math.floor(s/3600)+' jam lalu';if(s<604800)return Math.floor(s/86400)+' hari lalu';const d=new Date(t);return d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()}
+function ytId(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);return m?m[1]:''}
+function vidHtml(u){if(!/^https?:\/\//i.test(u))return '';const y=ytId(u);if(y)return `<iframe loading="lazy" allowfullscreen src="https://www.youtube-nocookie.com/embed/${y}"></iframe>`;if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return `<video controls preload="metadata" src="${esc(u)}"></video>`;return `<a class="btn o sm" style="display:inline-block;margin:6px 0;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">▶ Buka tautan</a>`}
+function feed(){
+ $('#v').innerHTML=`<div class="card"><div class="ph rt"><span class="pa">✍</span><b>Bagikan sesuatu</b></div><textarea id="ft" maxlength="1500" placeholder="Apa kabar di pondok hari ini?" oninput="FD.teks=this.value" style="margin-top:10px">${esc(FD.teks)}</textarea><div id="fp"></div><div class="rt" style="margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">📷 Foto<input type="file" accept="image/*" hidden onchange="pickImg(this)"></label><button class="btn o sm" onclick="addLink()">🎬 Video / tautan</button><button class="btn sm" style="margin-left:auto" id="fb" onclick="doPost()">Kirim</button></div></div><div id="fl"></div>`;
+ drawPrev();drawFeed()}
+function drawPrev(){const e=$('#fp');if(!e)return;e.innerHTML=(FD.img?`<div style="position:relative"><img class="pi" style="width:100%;border-radius:14px;margin-top:10px" src="${FD.img}"><button class="btn o sm" style="position:absolute;top:16px;right:8px" onclick="FD.img='';drawPrev()">✕</button></div>`:'')+(FD.link?`<div class="rt" style="margin-top:8px;justify-content:space-between"><span class="mu" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔗 ${esc(FD.link)}</span><button class="btn o sm" onclick="FD.link='';drawPrev()">✕</button></div>`:'')}
+function pickImg(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(!/^image\//.test(f.type))return toast('Pilih file gambar');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>380000)return toast('Foto terlalu besar');FD.img=d;drawPrev()};im.onerror=()=>toast('Foto tidak bisa dibaca');im.src=r.result};r.readAsDataURL(f)}
+function addLink(){sheet(`<h3>Tautan video</h3><div class="mu">Tempel link YouTube, Google Drive, atau link video lain.</div><input id="fl2" placeholder="https://..." value="${esc(FD.link)}" style="margin-top:10px"><button class="btn" style="width:100%;margin-top:10px" onclick="const v=$('#fl2').value.trim();if(v&&!/^https?:\\/\\//i.test(v))return toast('Link harus diawali https://');FD.link=v;closeSh()">Simpan</button>`);}
+async function doPost(){
+ const t=($('#ft')?$('#ft').value:FD.teks).trim();FD.teks=t;if(!t&&!FD.img&&!FD.link)return toast('Tulis sesuatu dulu');
+ const b=$('#fb');b.disabled=true;
+ try{const d={uid:ME.uid,nama:ME.nama,tipe:ME.role==='anggota'?(ME.tipe||'anggota'):(ME.role==='admin'?'admin':'pengurus'),teks:t,at:Date.now(),lk:{},nk:0};if(FD.img)d.img=FD.img;if(FD.link)d.link=FD.link;
+  await FB.Fs.addDoc(FB.Fs.collection(FB.db,'posts'),d);FD={teks:'',img:'',link:''};feed();toast('Terkirim')}
+ catch(e){fe(e);b.disabled=false}}
+function drawFeed(){const e=$('#fl');if(!e)return;const me=ME.uid;
+ e.innerHTML=S.posts.map(p=>{const ls=Object.keys(p.lk||{}),mine=!!(p.lk||{})[me];return `<div class="card pst"><div class="ph"><span class="pa">${esc((p.nama||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.nama)}</b><div class="mu">${esc(TIPE[p.tipe]||(p.tipe==='admin'?'Admin':'Anggota'))} · ${ago(p.at)}</div></div>${(p.uid===me||isAdmin())?`<button class="btn o sm" onclick="delPost('${p.id}')">✕</button>`:''}</div>${p.teks?`<div class="pt">${esc(p.teks)}</div>`:''}${p.img&&/^data:image\//.test(p.img)?`<img class="pi" loading="lazy" src="${p.img}">`:''}${p.link?vidHtml(p.link):''}<div class="pb"><button class="${mine?'on':''}" onclick="likePost('${p.id}')">${mine?'❤️':'🤍'} ${ls.length||''} Suka</button><button onclick="openCom('${p.id}')">💬 ${p.nk||''} Komentar</button></div></div>`}).join('')||'<div class="card"><div class="mu">Belum ada postingan. Jadilah yang pertama.</div></div>'}
+async function likePost(id){const p=S.posts.find(x=>x.id===id);if(!p)return;const m=!!(p.lk||{})[ME.uid],{updateDoc,deleteField}=FB.Fs;try{await updateDoc(dref('posts',id),{['lk.'+ME.uid]:m?deleteField():true})}catch(e){fe(e)}}
+function delPost(id){ask('Hapus postingan ini?',async()=>{try{await FB.Fs.deleteDoc(dref('posts',id))}catch(e){fe(e)}})}
+let CP='';
+async function openCom(id){CP=id;sheet('<h3>Komentar</h3><div class="mu">Memuat...</div>','kom');await loadCom()}
+async function loadCom(){
+ try{const {getDocs,query,collection,where}=FB.Fs,q=await getDocs(query(collection(FB.db,'pcom'),where('pid','==',CP))),L=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);
+  if($('#sh').style.display!=='flex'||shMode!=='kom')return;
+  sheet(`<h3>Komentar</h3>${L.map(c=>`<div class="cm"><div class="rt" style="justify-content:space-between"><b>${esc(c.nama)}</b>${(c.uid===ME.uid||isAdmin())?`<button class="btn o sm" onclick="delCom('${c.id}')">✕</button>`:''}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(c.teks)}</div><div class="mu">${ago(c.at)}</div></div>`).join('')||'<p class="mu">Belum ada komentar.</p>'}<div class="rt" style="margin-top:12px"><input id="ck" maxlength="500" placeholder="Tulis komentar..." style="flex:1"><button class="btn" onclick="sendCom()">Kirim</button></div>`,'kom')
+ }catch(e){fe(e)}}
+async function sendCom(){const t=$('#ck').value.trim();if(!t)return;const {addDoc,collection,updateDoc,increment}=FB.Fs;try{await addDoc(collection(FB.db,'pcom'),{pid:CP,uid:ME.uid,nama:ME.nama,teks:t,at:Date.now()});await updateDoc(dref('posts',CP),{nk:increment(1)});await loadCom()}catch(e){fe(e)}}
+async function delCom(id){try{await FB.Fs.deleteDoc(dref('pcom',id));await FB.Fs.updateDoc(dref('posts',CP),{nk:FB.Fs.increment(-1)});await loadCom()}catch(e){fe(e)}}
 function pustaka(){$('#v').innerHTML=`<div class="card"><h3>Pustaka</h3><div class="mu">Koleksi kitab, materi pembelajaran, panduan ibadah, dan artikel keislaman beserta pencariannya. Fitur ini menyusul.</div></div>`}
 
 /* ---------- Kunci PIN (pengurus dan admin) ---------- */
