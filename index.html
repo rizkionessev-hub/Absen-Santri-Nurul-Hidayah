@@ -52,7 +52,7 @@ body:not(.in) main{padding-bottom:30px}
 .wk{display:flex;justify-content:space-between;margin-top:12px}.wk div{text-align:center;font-size:11px;color:var(--m)}.wk i{margin:0 auto 4px;width:30px;height:30px;border-radius:50%}.wk i.on{background:#16906a;color:#fff}.wk i.td{outline:2px solid var(--a);outline-offset:1px}
 .bar{height:8px;border-radius:6px;background:var(--l);overflow:hidden;margin-top:8px}.bar b{display:block;height:100%;background:var(--a)}
 .hd{position:relative;overflow:hidden}
-.hd::after{content:'';position:absolute;right:-6px;bottom:78px;width:230px;height:115px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 110'><g fill='white'><rect x='20' y='82' width='180' height='28'/><path d='M70 82A40 40 0 0 1 150 82Z'/><rect x='108' y='34' width='4' height='10'/><circle cx='110' cy='28' r='5'/><rect x='28' y='42' width='12' height='40'/><path d='M28 42 34 24 40 42Z'/><rect x='180' y='42' width='12' height='40'/><path d='M180 42 186 24 192 42Z'/><path d='M44 82A14 14 0 0 1 72 82Z'/><path d='M148 82A14 14 0 0 1 176 82Z'/></g></svg>") no-repeat right bottom/contain;opacity:.16;pointer-events:none}
+.hd.g::after{content:'';position:absolute;right:-6px;bottom:78px;width:230px;height:115px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 110'><g fill='white'><rect x='20' y='82' width='180' height='28'/><path d='M70 82A40 40 0 0 1 150 82Z'/><rect x='108' y='34' width='4' height='10'/><circle cx='110' cy='28' r='5'/><rect x='28' y='42' width='12' height='40'/><path d='M28 42 34 24 40 42Z'/><rect x='180' y='42' width='12' height='40'/><path d='M180 42 186 24 192 42Z'/><path d='M44 82A14 14 0 0 1 72 82Z'/><path d='M148 82A14 14 0 0 1 176 82Z'/></g></svg>") no-repeat right bottom/contain;opacity:.16;pointer-events:none}
 .hd .sub{opacity:.8;font-size:13px;margin-top:2px}
 .hd.g{display:block;padding:18px 20px 96px}
 .hd .top{display:flex;justify-content:space-between;align-items:center}
@@ -81,6 +81,11 @@ button.tile{border:0;font:inherit;color:var(--t);cursor:pointer}
 .ring{width:96px;height:96px;flex:none;position:relative}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 .sec{display:flex;justify-content:space-between;align-items:center}
 #shp::before{content:'';display:block;width:42px;height:4px;border-radius:4px;background:var(--l);margin:-8px auto 12px}
+.pd{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}.pd span{width:14px;height:14px;border-radius:50%;background:var(--l);display:block}.pd span.f{background:var(--a)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:14px auto}.kp button{height:56px;border-radius:16px;border:0;background:var(--bg);color:var(--t);font:inherit;font-size:22px;font-weight:600;cursor:pointer}.kp button:active{background:var(--l)}
+.swd{display:none;position:fixed;z-index:8;right:max(16px,calc(50% - 224px));bottom:96px;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;place-items:center;background:linear-gradient(180deg,#5b86ee,#3b64d8);box-shadow:0 6px 18px rgba(59,100,216,.5),0 0 0 8px rgba(59,100,216,.14)}
+.swd svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.swd:active{transform:scale(.94)}
+body.in.stf .swd{display:grid}
 </style></head>
 <body>
 <div id="app">
@@ -88,6 +93,7 @@ button.tile{border:0;font:inherit;color:var(--t);cursor:pointer}
 <main id="v"><div class="card"><div class="mu">Memuat...</div></div></main>
 </div>
 <nav></nav>
+<button id="swd" class="swd" aria-label="Ganti dashboard" onclick="switchDash()"><svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
 <div id="sh" onclick="if(event.target===this)closeSh()"><div id="shp"></div></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js';document.head.appendChild(s)"></script>
@@ -131,14 +137,15 @@ let MODE='pengurus',pendTipe='',showAng=false;try{MODE=localStorage.getItem('nh-
 const curMode=()=>isStaff()?MODE:'umum';
 const TABS={pengurus:['home','santri','scan','rekap','atur','izin','poin'],umum:['uhome','ibadah','feed','pustaka','atur']};
 const IC={home:'<path d="M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3z"/>',santri:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',scan:'<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M7 12h10"/>',rekap:'<path d="M5 20v-9M12 20V4M19 20v-6"/>',atur:'<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',ibadah:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',feed:'<path d="M4 6h16M4 12h16M4 18h10"/>',pustaka:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/>'};
-function renderNav(){const P=curMode()==='pengurus',L=P?[['home','Beranda'],['santri','Santri'],['scan','Scan'],['rekap','Rekap'],['atur','Atur']]:[['uhome','Beranda'],['ibadah','Ibadah'],['feed','Feed'],['pustaka','Pustaka'],['atur','Atur']];
+function renderNav(){document.body.classList.toggle('stf',isStaff());const P=curMode()==='pengurus',L=P?[['home','Beranda'],['santri','Santri'],['scan','Scan'],['rekap','Rekap'],['atur','Atur']]:[['uhome','Beranda'],['ibadah','Ibadah'],['feed','Feed'],['pustaka','Pustaka'],['atur','Atur']];
 $('nav').innerHTML=L.map(([t,l])=>{const k=t==='uhome'?'home':t,f=t==='scan';return `<button ${f?'class="fab" ':''}data-t="${t}" onclick="go('${t}')">${f?'<span>':''}<svg viewBox="0 0 24 24">${IC[k]}</svg>${f?'</span>':''}${l}</button>`}).join('')}
-function switchDash(){MODE=MODE==='pengurus'?'umum':'pengurus';try{localStorage.setItem('nh-mode',MODE)}catch(e){}renderNav();go(MODE==='umum'?'uhome':'home')}
+function switchDash(){MODE=MODE==='pengurus'?'umum':'pengurus';toast('Dashboard '+(MODE==='umum'?'Umum':'Pengurus'));try{localStorage.setItem('nh-mode',MODE)}catch(e){}renderNav();go(MODE==='umum'?'uhome':'home')}
+let unlocked=false,lockShown=false,authedNow=false,pinBuf='',pinMode='enter',pinFirst='',pinBusy=false,hiddenAt=0;const LOCK_MS=180000,PIN_TRY=5;
 let tab='home',absP='0',scanP='0',stream=null,timer=null,last={c:'',t:0},cb=null;
 const fe=e=>toast('Gagal: '+((e&&(e.code||e.message))||e));
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)}
 function updateHd(){drawHd()}
-function drawHd(){const h=$('#hd');if(!h)return;const d=new Date(),ds=HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear(),g=!!ME&&ME.status==='approved'&&(tab==='uhome'||(tab==='home'&&curMode()==='pengurus'));
+function drawHd(){const h=$('#hd');if(!h)return;const d=new Date(),ds=HARI[d.getDay()]+', '+d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear(),g=!!ME&&ME.status==='approved'&&!lockShown&&tab==='uhome';
  document.body.classList.toggle('gh',g);h.className='hd'+(g?' g':'');
  h.innerHTML=g?`<div class="top"><span class="brand"><img src="${LOGO}" alt="">Nurul Hidayah</span><span class="acts"><button class="ic" aria-label="Notifikasi" onclick="toast('Belum ada notifikasi')"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button><span class="av">${esc((ME.nama||'?').trim().charAt(0).toUpperCase())}</span></span></div><div class="gr">Assalamu'alaikum,</div><div class="nm">${esc(ME.nama)} 👋</div>`:`<img class="lg" alt="" src="${LOGO}"><span class="ht"><h1>Nurul Hidayah</h1><div class="sub">${ds}${ME?' · '+esc(ME.nama):''}</div></span>`}
 
@@ -156,7 +163,7 @@ async function boot(){
 const dref=(c,id)=>FB.Fs.doc(FB.db,c,id);
 function onUser(u){
  if(unsubUser){unsubUser();unsubUser=null}
- if(!u){stopData();stopCam(true);ME=null;shown=false;updateHd();authView(authMode);return}
+ if(!u){stopData();stopCam(true);ME=null;shown=false;unlocked=false;lockShown=false;authedNow=false;updateHd();authView(authMode);return}
  const {onSnapshot,setDoc}=FB.Fs,ref=dref('users',u.uid);
  unsubUser=onSnapshot(ref,snap=>{
   if(!snap.exists()){
@@ -164,10 +171,11 @@ function onUser(u){
    setDoc(ref,{nama:pendName||(u.email||'').split('@')[0],email:u.email||'',tipe:tp,role:peng?'petugas':'anggota',status:peng?'pending':'approved',createdAt:Date.now()}).catch(fe);return}
   const was=ME;ME={uid:u.uid,...snap.data()};updateHd();
   if(ME.status==='approved'){
-   if(dataOn&&was&&was.role!==ME.role)stopData();
+   if(dataOn&&was&&was.role!==ME.role){stopData();shown=false}
+   if(isStaff()&&!unlocked){if(authedNow&&pinRec())unlocked=true;else{if(!lockShown)lockView();return}}
    if(!dataOn)startData();
-   if(!shown||(was&&was.role!==ME.role)){shown=true;showApp()}
-  }else{stopData();shown=false;waitView()}
+   if(!shown){shown=true;showApp()}
+  }else{stopData();shown=false;lockShown=false;waitView()}
  },e=>{toast('Gagal membaca akun: '+e.code)});
 }
 function startData(){
@@ -208,9 +216,9 @@ async function doAuth(){
  const m=$('#am'),b=$('#ab'),e=$('#ae').value.trim(),p=$('#ap').value,L=authMode==='login',n=L?'':$('#an').value.trim();
  m.textContent='';if(!FB)return m.textContent='Layanan belum siap, tunggu sebentar.';
  if(!e||!p)return m.textContent='Isi email dan sandi.';if(!L&&!n)return m.textContent='Isi nama lengkap.';
- b.disabled=true;
+ b.disabled=true;authedNow=L;
  try{if(L)await FB.Au.signInWithEmailAndPassword(FB.auth,e,p);else{pendName=n;pendTipe=$('#at').value;await FB.Au.createUserWithEmailAndPassword(FB.auth,e,p)}}
- catch(x){m.textContent=AE[x.code]||('Gagal: '+(x.code||x.message));b.disabled=false}
+ catch(x){authedNow=false;m.textContent=AE[x.code]||('Gagal: '+(x.code||x.message));b.disabled=false}
 }
 function waitView(){
  document.body.classList.remove('in');const r=ME.status==='rejected';
@@ -238,11 +246,10 @@ const PI=['<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M5 9l2 2M19 9l-2 2"/>','<
 const TIC={H:['#16906a','<path d="m5 12 4 4 10-10"/>'],I:['#2f7fd1','<path d="M6 4h12v16H6zM9 9h6M9 13h6"/>'],S:['#e0a21a','<path d="M12 5v14M5 12h14"/>'],A:['#d64545','<path d="M6 6l12 12M18 6 6 18"/>']};
 function home(){const c={H:0,I:0,S:0,A:0},n=S.santri.length,cp=curP(),ks=slots(),acts=todayActs(),adm=isAdmin();ks.forEach(k=>S.santri.forEach(s=>{const x=eff(k,s.nis);if(x)c[x]++}));const tot=c.H+c.I+c.S+c.A,pn=adm?pend():0,iz=adm?S.izin.filter(z=>z.status==='menunggu').length:S.izin.filter(z=>z.status==='disetujui').length;
 $('#v').innerHTML=(pn?`<div class="card nt" onclick="go('atur')" style="cursor:pointer"><b>${pn} akun menunggu persetujuan</b><div class="mu">Ketuk untuk membuka</div></div>`:'')
-+`<div class="hero"><div class="fl">🕌</div><div><div class="hl">Kehadiran Hari Ini</div><div class="hn">${tot?Math.round(c.H/tot*100)+'<small>%</small>':'—'}</div><div class="hs">${n} santri aktif · dari absen yang terisi</div></div></div>`
-+`<div class="tiles t4">${['H','I','S','A'].map(k=>`<div class="tile"><div class="ti" style="background:${TIC[k][0]}"><svg viewBox="0 0 24 24">${TIC[k][1]}</svg></div><b>${c[k]}</b><span>${LBL[k]}</span></div>`).join('')}</div>`
-+`<div class="tiles t2"><button class="tile" onclick="go('izin')"><div class="ti" style="background:#2f7fd1"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6M9 13h6"/></svg></div><b style="font-size:15px">Perizinan</b><span>${iz?iz+(adm?' menunggu':' berjalan'):'Tidak ada'}</span></button><button class="tile" onclick="go('poin')"><div class="ti" style="background:#e0a21a"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></div><b style="font-size:15px">Poin &amp; Peringkat</b><span>Disiplin santri</span></button></div>`
-+`<div class="card"><div class="sec"><h3 style="margin:0">Waktu Sholat</h3><span class="mu">Ketuk untuk absen</span></div><div class="jd">${PN.map((p,i)=>`<button class="${i===cp?'on':''}" onclick="openAbsen('${i}')"><svg viewBox="0 0 24 24">${PI[i]}</svg><b>${p}</b><span>${S.times[i]}</span><small>${S.santri.filter(s=>eff(String(i),s.nis)).length}/${n}</small></button>`).join('')}</div></div>`
-+(acts.length?`<div class="card"><h3>Kegiatan hari ini</h3>${acts.map(a=>slotRow('k'+a.id,n,cp)).join('')}</div>`:'')}
++`<div class="card"><div class="mu">Kehadiran hari ini (dari absen yang terisi)</div><div class="big">${tot?Math.round(c.H/tot*100)+'%':'—'}</div><div class="mu">${n} santri aktif</div><div class="four">${[['H','Hadir'],['I','Izin'],['S','Sakit'],['A','Alpa']].map(([k,l])=>`<div><b>${c[k]}</b><span>${l}</span></div>`).join('')}</div></div>`
++`<div class="card"><h3>Waktu sholat</h3>${PN.map((nm,p)=>`<div class="row"><div><b>${nm}</b><div class="mu">Mulai ${S.times[p]}${p===cp?' · waktu sekarang':''}</div></div><div class="rt"><span class="mu">${S.santri.filter(s=>eff(String(p),s.nis)).length}/${n}</span><button class="btn o" onclick="openAbsen('${p}')">Absen</button></div></div>`).join('')}</div>`
++(acts.length?`<div class="card"><h3>Kegiatan hari ini</h3>${acts.map(a=>slotRow('k'+a.id,n,cp)).join('')}</div>`:'')
++`<div class="card"><div class="row" style="border-top:0;padding-top:0"><div><b>Perizinan</b><div class="mu">${iz?iz+(adm?' menunggu':' berjalan'):'Tidak ada'}</div></div><button class="btn o" onclick="go('izin')">Buka</button></div><div class="row"><div><b>Poin &amp; peringkat</b><div class="mu">Disiplin santri</div></div><button class="btn o" onclick="go('poin')">Buka</button></div></div>`}
 function openAbsen(k){absP=k;drawAbsen()}
 function drawAbsen(){const a=att(absP),k=absP;sheet(`<h3>Absen ${esc(nm(k))}</h3><div class="mu">Mulai ${jam(k)} · yang belum diisi otomatis dihitung Alpa saat dikirim</div><div class="rt" style="margin:10px 0"><button class="btn" style="flex:1" onclick="allH()">Hadir semua</button><button class="btn o" style="flex:1" onclick="allA()">Sisanya Alpa</button></div>${byName().map(s=>{const e=a[s.nis]||{},iz=!e.s&&izinOn(s.nis,dkey());return `<div class="srow"><div><b>${esc(s.nama)}</b><div class="mu">${esc(s.nis)} · ${esc(s.kelas)}${e.byName?' · oleh '+esc(e.byName):''}${iz?' · '+LBL[iz]+' (perizinan)':''}</div></div><div class="st">${['H','I','S','A'].map(x=>`<button class="${x} ${e.s===x?'sel':''}" onclick="setSt('${s.nis}','${x}')">${x}</button>`).join('')}</div></div>`}).join('')||'<p class="mu">Belum ada santri.</p>'}${G.on?`<button class="btn" style="width:100%;margin-top:12px;background:#25a244" onclick="finishAbsen('${k}')">Selesai dan kirim otomatis</button><button class="btn o" style="width:100%;margin-top:8px" onclick="closeSh()">Tutup tanpa kirim</button>`:`<button class="btn" style="width:100%;margin-top:12px;background:#25a244" onclick="sendWA('${k}')">Kirim ke WhatsApp</button>`}${S.waliOn?`<button class="btn" style="width:100%;margin-top:8px" onclick="kirimWali('${k}')">Beri tahu wali santri (izin/sakit/alpa)</button>`:''}${G.on?'':`<button class="btn o" style="width:100%;margin-top:8px" onclick="closeSh()">Selesai</button>`}`,'absen')}
 function setSt(n,x){mark(absP,n,x)&&drawAbsen()}
@@ -409,7 +416,7 @@ function delK(id){ask('Hapus kegiatan ini? Data absen yang sudah ada tetap tersi
 function setPoin(k,v){S.poin[k]=Math.max(-100,Math.min(100,parseInt(v,10)||0));saveSet()}
 function atur(){const pm=curMode()==='pengurus',adm=isAdmin()&&pm,us=[...S.users].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.nama).localeCompare(b.nama,'id')),staffU=us.filter(u=>u.role!=='anggota'),memU=us.filter(u=>u.role==='anggota');
 const tp=ME.role==='anggota'?(TIPE[ME.tipe]||'Anggota'):ME.role==='admin'?'Admin':'Pengurus';
-$('#v').innerHTML=`<div class="card"><div class="rt" style="justify-content:space-between;align-items:flex-start"><div><h3>Akun saya</h3><b>${esc(ME.nama)}</b><div class="mu">${esc(ME.email)} · ${tp}</div>${isStaff()?`<div class="mu">Dashboard: ${pm?'Pengurus':'Umum'}</div>`:''}</div>${isStaff()?`<div class="rt"><button class="rb" aria-label="Dashboard sebelumnya" onclick="switchDash()">‹</button><button class="rb" aria-label="Dashboard berikutnya" onclick="switchDash()">›</button></div>`:''}</div><button class="btn o" style="margin-top:10px" onclick="ask('Keluar dari akun ini?',()=>FB.Au.signOut(FB.auth))">Keluar</button></div>`
+$('#v').innerHTML=`<div class="card"><div class="rt" style="justify-content:space-between;align-items:flex-start"><div><h3>Akun saya</h3><b>${esc(ME.nama)}</b><div class="mu">${esc(ME.email)} · ${tp}</div>${isStaff()?`<div class="mu">Dashboard: ${pm?'Pengurus':'Umum'} (ganti dengan tombol biru di kanan bawah)</div>`:''}</div></div><button class="btn o" style="margin-top:10px" onclick="ask('Keluar dari akun ini?',()=>logout())">Keluar</button></div>`+(isStaff()?`<div class="card"><h3>Keamanan</h3><div class="mu">Aplikasi terkunci PIN setiap dibuka dan setelah ditinggal 3 menit. Salah PIN 5 kali otomatis keluar dari akun.</div><div class="rt" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="gantiPin()">Ganti PIN</button><button class="btn o" onclick="unlocked=false;lockView()">Kunci sekarang</button></div></div>`:'')
 +(adm?`<div class="card"><h3>Akun pengguna</h3><div class="mu">Setujui pendaftar pengurus baru atau atur peran</div>${staffU.map(userRow).join('')||'<p class="mu">Belum ada akun.</p>'}${memU.length?`<button class="btn o sm" style="margin-top:10px" onclick="showAng=!showAng;atur()">${showAng?'Sembunyikan':'Tampilkan'} anggota (${memU.length})</button>${showAng?memU.map(userRow).join(''):''}`:''}</div>
 <div class="card"><h3>Jadwal sholat</h3><div class="mu">Waktu mulai absensi tiap sholat</div>${PN.map((n,i)=>`<div class="row"><b>${n}</b><input type="time" value="${S.times[i]}" style="width:130px" onchange="S.times[${i}]=this.value;saveSet()"></div>`).join('')}<button class="btn" style="margin-top:12px;width:100%" onclick="addK()">+ Tambah kegiatan</button></div>`
 +(S.keg.length?`<div class="card"><h3>Kegiatan</h3><div class="mu">Kegiatan di luar sholat. Muncul di Beranda pada hari yang cocok dan bisa diabsen seperti sholat.</div>${[...S.keg].sort((x,y)=>String(x.jam).localeCompare(y.jam)).map(a=>`<div class="srow"><div onclick="addK('${a.id}')" style="cursor:pointer"><b>${esc(a.nama)}</b><div class="mu">${esc(a.jam)} · ${esc(kDesc(a))}</div></div><button class="btn o sm" onclick="delK('${a.id}')">✕</button></div>`).join('')}</div>`:'')
@@ -471,6 +478,45 @@ function saveTarget(){const n=$('#tn').value.trim();if(!n)return toast('Isi nama
 function delTarget(id){ask('Hapus target ini?',()=>{IB.cfg.targets=(IB.cfg.targets||[]).filter(x=>x.id!==id);saveCfg()})}
 function feed(){$('#v').innerHTML=`<div class="card"><h3>Feed</h3><div class="mu">Kabar dan informasi pondok akan tampil di sini. Fitur ini menyusul.</div></div>`}
 function pustaka(){$('#v').innerHTML=`<div class="card"><h3>Pustaka</h3><div class="mu">Koleksi kitab, materi pembelajaran, panduan ibadah, dan artikel keislaman beserta pencariannya. Fitur ini menyusul.</div></div>`}
+
+/* ---------- Kunci PIN (pengurus dan admin) ---------- */
+const pinKey=()=>'nh-pin-'+(ME&&ME.uid),triesKey=()=>'nh-pt-'+(ME&&ME.uid);
+function pinRec(){try{return JSON.parse(localStorage.getItem(pinKey()))}catch(e){return null}}
+const getTries=()=>{try{return +localStorage.getItem(triesKey())||0}catch(e){return 0}},setTries=n=>{try{localStorage.setItem(triesKey(),n)}catch(e){}};
+function clearPin(){try{localStorage.removeItem(pinKey());localStorage.removeItem(triesKey())}catch(e){}}
+async function hashPin(pin,salt){
+ if(window.crypto&&crypto.subtle){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=5381;const s=salt+pin;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'f'+h}
+async function savePin(p){const a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<12;i++)a[i]=Math.random()*256;const salt=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(pinKey(),JSON.stringify({s:salt,h:await hashPin(p,salt)}))}catch(e){toast('PIN tidak bisa disimpan di perangkat ini')}setTries(0)}
+async function verifyPin(p){const r=pinRec();return !!r&&(await hashPin(p,r.s))===r.h}
+const weakPin=p=>/^(\d)\1{5}$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p);
+function lockView(msg){stopCam(true);$('#sh').style.display='none';shMode='';lockShown=true;document.body.classList.remove('in','gh');pinBuf='';pinFirst='';pinMode=pinRec()?'enter':'create';drawHd();drawPin(msg)}
+function drawPin(msg){
+ const T={enter:['Masukkan PIN','Aplikasi terkunci'],create:['Buat PIN','Pilih 6 angka. Berikutnya cukup PIN ini untuk membuka aplikasi, tanpa login ulang.'],confirm:['Ulangi PIN','Masukkan PIN yang sama sekali lagi']}[pinMode];
+ $('#v').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:30px">🔒</div><h3>${T[0]}</h3><div class="mu">${T[1]}</div><div class="pd">${[0,1,2,3,4,5].map(i=>`<span class="${i<pinBuf.length?'f':''}"></span>`).join('')}</div><div class="bad" style="min-height:22px;font-weight:600">${esc(msg||'')}</div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pk('${n}')">${n}</button>`).join('')}<span></span><button onclick="pk('0')">0</button><button onclick="pk('b')" aria-label="Hapus">⌫</button></div>${pinRec()?'<button class="btn o sm" onclick="forgotPin()">Lupa PIN? Masuk lagi dengan sandi</button>':''}</div>`}
+async function pk(d){
+ if(!lockShown||pinBusy)return;
+ if(d==='b')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<6)pinBuf+=d;
+ if(pinBuf.length<6){drawPin();return}
+ const p=pinBuf;pinBuf='';pinBusy=true;
+ try{
+  if(pinMode==='enter'){
+   if(await verifyPin(p)){setTries(0);unlockOk()}
+   else{const n=getTries()+1;setTries(n);if(n>=PIN_TRY){toast('PIN salah 5 kali. Silakan masuk lagi dengan sandi.');forgotPin();return}drawPin('PIN salah. Sisa percobaan: '+(PIN_TRY-n))}
+  }else if(pinMode==='create'){
+   if(weakPin(p)){drawPin('PIN terlalu mudah ditebak. Pilih angka lain.')}else{pinFirst=p;pinMode='confirm';drawPin()}
+  }else{
+   if(p===pinFirst){await savePin(p);unlockOk()}else{pinMode='create';pinFirst='';drawPin('PIN tidak sama. Ulangi dari awal.')}
+  }
+ }finally{pinBusy=false}
+}
+function unlockOk(){unlocked=true;lockShown=false;if(!dataOn)startData();shown=true;showApp()}
+function forgotPin(){clearPin();unlocked=false;lockShown=false;FB.Au.signOut(FB.auth)}
+function logout(){clearPin();unlocked=false;lockShown=false;FB.Au.signOut(FB.auth)}
+function gantiPin(){sheet(`<h3>Ganti PIN</h3><div style="display:grid;gap:10px;margin-top:10px"><input id="p0" type="password" inputmode="numeric" maxlength="6" placeholder="PIN lama"><input id="p1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (6 angka)"><input id="p2" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN baru"><div id="pe" class="bad" style="font-weight:600"></div><button class="btn" onclick="savePin2()">Simpan</button></div>`)}
+async function savePin2(){const a=$('#p0').value,b=$('#p1').value,c=$('#p2').value,m=$('#pe');if(!(await verifyPin(a))){m.textContent='PIN lama salah';return}if(!/^\d{6}$/.test(b)){m.textContent='PIN baru harus 6 angka';return}if(weakPin(b)){m.textContent='PIN terlalu mudah ditebak';return}if(b!==c){m.textContent='PIN baru tidak sama';return}await savePin(b);closeSh();toast('PIN diganti')}
+document.addEventListener('keydown',e=>{if(!lockShown)return;if(/^\d$/.test(e.key))pk(e.key);else if(e.key==='Backspace')pk('b')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else if(ME&&isStaff()&&unlocked&&hiddenAt&&Date.now()-hiddenAt>LOCK_MS){unlocked=false;lockView()}});
 
 updateHd();
 setInterval(()=>{updateHd();if(!ME||ME.status!=='approved'||!dataOn)return;subAtt();if(tab==='home'&&$('#sh').style.display!=='flex')home();if(tab==='uhome')uhome()},60000);
